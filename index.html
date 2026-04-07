@@ -1,5 +1,200 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>輔導完成度看板</title>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新竹市親師生系統 - 輔導紀錄自動化腳本</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--accent);
+            border-bottom: 2px solid #334155;
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+
+        p, li {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .code-container {
+            position: relative;
+            background: #000;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            color: #e2e8f0;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .alert {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            color: #fcd34d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 輔導紀錄自動化腳本 (純前端快收版)</h1>
+    <p style="text-align: center;">專為新竹市親師生系統設計，自動打穿框架限制，一鍵匯出各班統計儀表板！</p>
+
+    <h2>✨ 功能說明</h2>
+    <ul>
+        <li><strong>隱藏框架穿透：</strong> 自動打穿系統底層框架，強行抓取名單。</li>
+        <li><strong>超級記憶體：</strong> 會在背景默默記憶你「今天巡迴過的所有班級」填寫進度。</li>
+        <li><strong><span class="highlight">完全免伺服器！</span></strong> 只要按下一顆按鈕，腳本會瞬間產出暗黑科技風的 HTML 統計大表並下載。</li>
+    </ul>
+
+    <h2>🎯 正確收割流程</h2>
+    <div class="alert">
+        <strong>💡 溫馨提醒：</strong>系統會自動累積今天走過的班級資料，<strong>不需</strong>每班都按下載！隔天想重新計算，只需在控制台輸入 <code>localStorage.removeItem('cs_data_v4');</code>。
+    </div>
+    <ol>
+        <li><strong>進入第一班：</strong> 游標指著名單按「右鍵 -> 檢查 (Inspect)」。</li>
+        <li><strong>貼上代碼：</strong> 在 Console 貼上代碼並按 Enter，會彈出小視窗（代表記憶體已存入該班）。</li>
+        <li><strong>換下一班：</strong> <strong>直接關閉小黑窗</strong>，在網頁切換下一班，繼續貼代碼。</li>
+        <li><strong>最後收割：</strong> 到最後一個班級執行代碼後，點擊小視窗上的 <strong>「💾 匯出全部班級大表」</strong>。</li>
+    </ol>
+
+    <h2>💻 終極成功代碼</h2>
+    <p>點擊右上方按鈕複製代碼，於校務系統按 <strong>F12 -> Console</strong> 執行：</p>
+    
+    <div class="code-container">
+        <button class="copy-btn" onclick="copyCode()">📋 複製腳本</button>
+        <code id="scriptCode">javascript:(() => { 
+  let d = document; let rows = d.querySelectorAll('.tbody ol.tr'); 
+  if (rows.length === 0) { 
+    for (let f of document.querySelectorAll('iframe')) { 
+      try { 
+        let fd = f.contentDocument || f.contentWindow.document; 
+        if (fd && fd.querySelectorAll('.tbody ol.tr').length > 0) { 
+          d = fd; rows = d.querySelectorAll('.tbody ol.tr'); break; 
+        } 
+      } catch(e) {} 
+    } 
+  } 
+
+  let c = "未知班級"; const classBtn = d.getElementById('counsel-student'); 
+  if (classBtn) c = classBtn.textContent.trim(); 
+  
+  let t = 0, f = 0; 
+  rows.forEach(row => { 
+    const cells = row.querySelectorAll('li'); 
+    if (cells.length >= 8) { 
+      t++; 
+      const cc = cells[7].textContent.trim(); const count = cells[2].textContent.trim(); 
+      if ((cc !== "--" && cc !== "") || (count !== "--" && count !== "")) f++; 
+    } 
+  }); 
+  
+  if (t === 0) { alert("讀不到資料！請記得對著名單按「右鍵 -> 檢查 (Inspect)」再貼代碼！"); return; } 
+  
+  const cr = ((f / t) * 100).toFixed(1); const rc = cr >= 100 ? "#34d399" : "#fbbf24"; 
+  const nowStr = new Date().toLocaleDateString('zh-TW') + ' ' + new Date().toLocaleTimeString('zh-TW', {hour12: false}); 
+  const todayStr = new Date().toLocaleDateString('zh-TW');
+
+  let history = JSON.parse(localStorage.getItem('cs_data_v4') || '[]'); 
+  const idx = history.findIndex(h => h.c === c && h.date === todayStr); 
+  const record = { c, t, f, cr, time: nowStr, date: todayStr }; 
+  if (idx !== -1) history[idx] = record; else history.push(record); 
+  localStorage.setItem('cs_data_v4', JSON.stringify(history)); 
+  
+  window.downloadDashboardHtml = function() {
+    const data = JSON.parse(localStorage.getItem('cs_data_v4') || '[]');
+    let tableHtml = '';
+    data.sort((a,b) => a.c.localeCompare(b.c)).forEach(d => {
+      let color = parseFloat(d.cr) >= 100 ? '#10b981' : '#f59e0b';
+      tableHtml += `<tr style="border-bottom: 1px solid #334155;">
+        <td style="padding: 15px;">${d.time}</td>
+        <td style="padding: 15px; color:#38bdf8; font-weight:bold">${d.c}</td>
+        <td style="padding: 15px; color:#ef4444">${d.t}</td>
+        <td style="padding: 15px; color:#10b981">${d.f}</td>
+        <td style="padding: 15px; color:${color}; font-weight:bold">${d.cr}%</td>
+      </tr>`;
+    });
+
+    const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>輔導紀錄完成度看板</title>
     <style>
       body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
       .container { max-width: 900px; margin: 20px auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
@@ -10,104 +205,48 @@
     </style></head>
     <body><div class="container">
       <h1>📊 各班輔導完成度監測看板</h1>
-      <p style="text-align:center; color:#94a3b8; font-size:14px;">（自動產出統整儀表板）</p>
-      <table><tr><th>最後更新時間</th><th>班級</th><th>應填</th><th>已填</th><th>完成率</th></tr>
-      <tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:17</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">701</td>
-        <td style="padding: 15px; color:#ef4444">26</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:21</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">702</td>
-        <td style="padding: 15px; color:#ef4444">26</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:25</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">703</td>
-        <td style="padding: 15px; color:#ef4444">25</td>
-        <td style="padding: 15px; color:#10b981">5</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">20.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:29</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">704</td>
-        <td style="padding: 15px; color:#ef4444">23</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:34</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">705</td>
-        <td style="padding: 15px; color:#ef4444">25</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:38</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">706</td>
-        <td style="padding: 15px; color:#ef4444">24</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:41</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">707</td>
-        <td style="padding: 15px; color:#ef4444">24</td>
-        <td style="padding: 15px; color:#10b981">2</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">8.3%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:45</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">708</td>
-        <td style="padding: 15px; color:#ef4444">26</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:50</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">801</td>
-        <td style="padding: 15px; color:#ef4444">25</td>
-        <td style="padding: 15px; color:#10b981">3</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">12.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:54</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">802</td>
-        <td style="padding: 15px; color:#ef4444">23</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:18:58</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">803</td>
-        <td style="padding: 15px; color:#ef4444">24</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:19:03</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">804</td>
-        <td style="padding: 15px; color:#ef4444">29</td>
-        <td style="padding: 15px; color:#10b981">1</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">3.4%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:19:07</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">805</td>
-        <td style="padding: 15px; color:#ef4444">26</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:19:13</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">806</td>
-        <td style="padding: 15px; color:#ef4444">28</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:19:17</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">807</td>
-        <td style="padding: 15px; color:#ef4444">28</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr><tr style="border-bottom: 1px solid #334155;">
-        <td style="padding: 15px;">2026/4/7 12:19:21</td>
-        <td style="padding: 15px; color:#38bdf8; font-weight:bold">808</td>
-        <td style="padding: 15px; color:#ef4444">26</td>
-        <td style="padding: 15px; color:#10b981">0</td>
-        <td style="padding: 15px; color:#f59e0b; font-weight:bold">0.0%</td>
-      </tr>
+      <p style="text-align:center; color:#94a3b8; font-size:14px;">（系統自動記憶大彙整版）</p>
+      <table><tr><th>最後更新檔案時間</th><th>班級</th><th>應填人數</th><th>已填人數</th><th>完成率</th></tr>
+      \${tableHtml}
       </table>
-    </div></body></html>
+    </div></body></html>`;
+
+    const blob = new Blob([htmlContent], {type: 'text/html;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+  };
+
+  const om = document.getElementById('cs-modal'); if (om) om.remove(); 
+  const m = document.createElement('div'); m.id = 'cs-modal'; 
+  m.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(17,24,39,0.95);color:#f3f4f6;padding:16px 32px;border-radius:12px;font-size:18px;font-weight:bold;z-index:99999999;border:1px solid #555;display:flex;align-items:center;gap:20px;box-shadow:0 10px 25px rgba(0,0,0,0.5);font-family:system-ui,sans-serif;white-space:nowrap;'; 
+  m.innerHTML = \`<span><span style="color:#60a5fa">\${c}</span></span><span style="color:#4b5563">|</span><span style="color:\${rc}">\${cr}%</span>
+  <button onclick="window.downloadDashboardHtml()" style="margin-left:5px;background:#3b82f6;color:white;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;font-size:16px;">💾 匯出全部班級大表</button>
+  <button onclick="this.parentElement.remove()" style="background:#ef4444;color:white;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;font-size:16px;">關閉</button>\`; 
+  document.body.appendChild(m); 
+})();</code>
+    </div>
+</div>
+
+<script>
+    function copyCode() {
+        const codeText = document.getElementById('scriptCode').innerText;
+        navigator.clipboard.writeText(codeText).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            const originalText = btn.innerText;
+            btn.innerText = '✅ 已複製！';
+            btn.style.backgroundColor = '#10b981';
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = 'var(--primary)';
+            }, 2000);
+        }).catch(err => {
+            console.error('複製失敗:', err);
+            alert('複製失敗，請手動反白複製。');
+        });
+    }
+</script>
+
+</body>
+</html>
